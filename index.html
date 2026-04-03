@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>シフト作成の負担を減らす仕組み | kitakita lab</title>
+  <meta name="description" content="今のやり方はそのままで、シフト作成の考える作業を減らします。整理するだけで、作成時間を半分にする方法。">
+  <style>
+    /* ===== リセット・基本 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      background: #ffffff;
+      color: #1a1a2e;
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    /* ===== 共通 ===== */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .section {
+      padding: 72px 0;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #4f8ef7;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #1a1a2e;
+      margin-bottom: 32px;
+    }
+    .section-title span {
+      color: #4f8ef7;
+    }
+
+    /* ===== ボタン ===== */
+    .btn {
+      display: inline-block;
+      padding: 16px 36px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 0.04em;
+    }
+    .btn-primary {
+      background: #4f8ef7;
+      color: #ffffff;
+      box-shadow: 0 4px 20px rgba(79,142,247,0.35);
+    }
+    .btn-primary:hover {
+      background: #3a7de8;
+      box-shadow: 0 6px 24px rgba(79,142,247,0.45);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: #4f8ef7;
+      border: 2px solid #4f8ef7;
+    }
+    .btn-secondary:hover {
+      background: #f0f6ff;
+    }
+    .btn-cta {
+      background: linear-gradient(135deg, #4f8ef7 0%, #7b5ea7 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 28px rgba(79,142,247,0.4);
+      font-size: 17px;
+      padding: 18px 48px;
+    }
+    .btn-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 32px rgba(79,142,247,0.5);
+    }
+    .btn-block {
+      display: block;
+      width: 100%;
+    }
+
+    /* ===== ナビ ===== */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #f0f0f0;
+      padding: 14px 0;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a2e;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+    }
+    .nav-logo span {
+      color: #4f8ef7;
+    }
+    .nav-cta {
+      font-size: 13px;
+      padding: 10px 22px;
+    }
+
+    /* ===== ① ファーストビュー ===== */
+    .hero {
+      background: linear-gradient(160deg, #f7f9ff 0%, #eef3ff 60%, #f3f0ff 100%);
+      padding: 80px 0 72px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #4f8ef7;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 24px;
+      letter-spacing: 0.05em;
+    }
+    .hero-title {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #1a1a2e;
+      margin-bottom: 16px;
+    }
+    .hero-title em {
+      font-style: normal;
+      color: #4f8ef7;
+    }
+    .hero-sub {
+      font-size: 15px;
+      color: #555;
+      margin-bottom: 10px;
+      line-height: 1.7;
+    }
+    .hero-catch {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 40px;
+    }
+    .hero-note {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #aaa;
+    }
+    .hero-note span {
+      background: #e8f0fe;
+      color: #4f8ef7;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* ===== ② こんな状態ありませんか ===== */
+    .pain {
+      background: #ffffff;
+    }
+    .pain-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .pain-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: #fafafa;
+      border: 1px solid #f0f0f0;
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .pain-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .pain-text {
+      font-size: 14px;
+      color: #333;
+      line-height: 1.65;
+    }
+    .pain-text strong {
+      display: block;
+      font-size: 15px;
+      color: #1a1a2e;
+      margin-bottom: 4px;
+    }
+    .pain-note {
+      margin-top: 32px;
+      padding: 18px 22px;
+      background: #f0f6ff;
+      border-left: 4px solid #4f8ef7;
+      border-radius: 0 10px 10px 0;
+      font-size: 14px;
+      color: #4f8ef7;
+      font-weight: 600;
+    }
+
+    /* ===== ③ 改善するとどうなるか ===== */
+    .benefit {
+      background: #f7f9ff;
+    }
+    .benefit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .benefit-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+    .benefit-card-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+    .benefit-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+    .benefit-card-text {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+    }
+    .benefit-highlight {
+      margin-top: 24px;
+      background: linear-gradient(135deg, #4f8ef7 0%, #7b5ea7 100%);
+      border-radius: 16px;
+      padding: 24px 28px;
+      text-align: center;
+      color: #ffffff;
+    }
+    .benefit-highlight-num {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .benefit-highlight-unit {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .benefit-highlight-label {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-top: 8px;
+    }
+
+    /* ===== ④ 進め方 ===== */
+    .flow {
+      background: #ffffff;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+    .flow-step {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      position: relative;
+    }
+    .flow-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 44px;
+      width: 2px;
+      height: calc(100% - 4px);
+      background: #e0e8ff;
+    }
+    .flow-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #4f8ef7;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .flow-content {
+      padding-bottom: 36px;
+      flex: 1;
+    }
+    .flow-step:last-child .flow-content {
+      padding-bottom: 0;
+    }
+    .flow-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+      padding-top: 8px;
+    }
+    .flow-desc {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.65;
+    }
+    .flow-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 28px;
+    }
+    .flow-tag {
+      background: #e8f0fe;
+      color: #4f8ef7;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 50px;
+    }
+
+    /* ===== ⑤ デモ誘導 ===== */
+    .demo {
+      background: linear-gradient(160deg, #f0f6ff 0%, #f3f0ff 100%);
+      text-align: center;
+    }
+    .demo-preview {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 4px 24px rgba(79,142,247,0.12);
+      text-align: left;
+    }
+    .demo-preview-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4f8ef7;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .demo-before-after {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .demo-col {
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .demo-col-before {
+      background: #fff5f5;
+      border: 1px solid #fecaca;
+    }
+    .demo-col-after {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+    }
+    .demo-col-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+    .demo-col-before .demo-col-label { color: #ef4444; }
+    .demo-col-after .demo-col-label { color: #22c55e; }
+    .demo-cell {
+      font-size: 10px;
+      line-height: 1.5;
+      color: #555;
+      background: #fff;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+    .demo-cell-messy {
+      color: #888;
+      font-size: 9px;
+    }
+    .demo-cell-clean {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .demo-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .tag-venue { background: #dbeafe; color: #1d4ed8; }
+    .tag-staff { background: #dcfce7; color: #15803d; }
+    .tag-date  { background: #fef9c3; color: #a16207; }
+    .demo-arrow {
+      font-size: 28px;
+      margin: 16px 0;
+      color: #4f8ef7;
+    }
+
+    /* ===== ⑥ 最後のCTA ===== */
+    .cta-section {
+      background: #1a1a2e;
+      text-align: center;
+      padding: 80px 0;
+    }
+    .cta-section .section-label {
+      color: rgba(255,255,255,0.5);
+    }
+    .cta-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .cta-title em {
+      font-style: normal;
+      color: #7eb3ff;
+    }
+    .cta-sub {
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 40px;
+      line-height: 1.75;
+    }
+    .cta-note {
+      margin-top: 20px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ===== フッター ===== */
+    .footer {
+      background: #111122;
+      padding: 28px 0;
+      text-align: center;
+    }
+    .footer-text {
+      font-size: 12px;
+      color: rgba(255,255,255,0.3);
+    }
+    .footer-text a {
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+    }
+
+    /* ===== 区切り線 ===== */
+    .divider {
+      height: 1px;
+      background: #f0f0f0;
+      margin: 0;
+    }
+
+    /* ===== スマホ対応 ===== */
+    @media (max-width: 480px) {
+      .hero-title { font-size: 24px; }
+      .benefit-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .benefit-card { padding: 18px 14px; }
+      .benefit-card-icon { font-size: 22px; }
+      .demo-before-after { grid-template-columns: 1fr 1fr; }
+      .btn-cta { font-size: 15px; padding: 16px 32px; }
+      .section { padding: 56px 0; }
+      .cta-title { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ナビ -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="nav-logo">kitakita <span>lab</span></a>
+      <a href="https://kitakita-lab.github.io/shift-demo" target="_blank" rel="noopener" class="btn btn-primary nav-cta">デモを見る</a>
+    </div>
+  </nav>
+
+  <!-- ① ファーストビュー -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">シフト管理の整理サポート</div>
+      <h1 class="hero-title">
+        シフト作成の<br>
+        <em>負担を減らす</em>仕組み
+      </h1>
+      <p class="hero-sub">今のやり方はそのままで、<br>考える作業を減らします。</p>
+      <p class="hero-catch">シフト作成を"考える作業"から"選ぶ作業"に変えます</p>
+      <a href="https://kitakita-lab.github.io/shift-demo" target="_blank" rel="noopener" class="btn btn-cta">
+        実際のデモを見る &rarr;
+      </a>
+      <p class="hero-note"><span>新しいシステム導入不要</span>&nbsp;&nbsp;今のExcelをそのまま使えます</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ② こんな状態ありませんか -->
+  <section class="section pain">
+    <div class="container">
+      <p class="section-label">現状の確認</p>
+      <h2 class="section-title">こんな状態、<span>ありませんか？</span></h2>
+      <ul class="pain-list">
+        <li class="pain-item">
+          <span class="pain-icon">📋</span>
+          <div class="pain-text">
+            <strong>1つの表に情報が集まりすぎている</strong>
+            会場・スタッフ・条件が1つのセルに入っていて、見るだけで疲れる。
+          </div>
+        </li>
+        <li class="pain-item">
+          <span class="pain-icon">🤔</span>
+          <div class="pain-text">
+            <strong>毎回、組み合わせを考えるのに時間がかかる</strong>
+            誰をどこに入れるか、頭の中で計算しながら作っている。
+          </div>
+        </li>
+        <li class="pain-item">
+          <span class="pain-icon">⌨️</span>
+          <div class="pain-text">
+            <strong>システムへの転記作業が残っている</strong>
+            Excelで作ったあと、別のシステムに手で入力し直している。
+          </div>
+        </li>
+      </ul>
+      <div class="pain-note">
+        やり方を変えなくても、<strong>整理するだけで</strong>この3つは改善できます。
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ③ 改善するとどうなるか -->
+  <section class="section benefit">
+    <div class="container">
+      <p class="section-label">整理後のイメージ</p>
+      <h2 class="section-title">整理するだけで、<span>ここが変わります</span></h2>
+      <div class="benefit-grid">
+        <div class="benefit-card">
+          <div class="benefit-card-icon">⏱️</div>
+          <div class="benefit-card-title">作成時間の短縮</div>
+          <div class="benefit-card-text">選ぶだけで組み合わせが決まる</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-card-icon">👀</div>
+          <div class="benefit-card-title">見やすくなる</div>
+          <div class="benefit-card-text">誰が見ても一目でわかる構造に</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-card-icon">📤</div>
+          <div class="benefit-card-title">転記が楽になる</div>
+          <div class="benefit-card-text">システムへの入力がほぼゼロに</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-card-icon">🔗</div>
+          <div class="benefit-card-title">将来の活用につながる</div>
+          <div class="benefit-card-text">データとして蓄積・再利用できる</div>
+        </div>
+      </div>
+      <div class="benefit-highlight">
+        <div class="benefit-highlight-num">1/2<span class="benefit-highlight-unit"> に</span></div>
+        <div class="benefit-highlight-label">シフト作成にかかる時間のイメージ<br>3時間 &rarr; 1〜1.5時間</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ④ 進め方 -->
+  <section class="section flow">
+    <div class="container">
+      <p class="section-label">進め方</p>
+      <h2 class="section-title">進め方は<span>シンプルです</span></h2>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-content">
+            <div class="flow-title">今のExcelをそのまま確認する</div>
+            <div class="flow-desc">現在使っているシフト表を見せていただくだけでOKです。新しいものを用意する必要はありません。</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-content">
+            <div class="flow-title">整理しやすい形に整える</div>
+            <div class="flow-desc">こちらで整理の下準備をします。原さんは今まで通り判断するだけ。作業はすべてこちらで対応します。</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-content">
+            <div class="flow-title">来月分を一緒に試す</div>
+            <div class="flow-desc">1ヶ月分だけ、新しい形式で一緒に作ってみます。合わなければ元に戻せます。</div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-tags">
+        <span class="flow-tag">✓ 今のやり方はそのままで大丈夫です</span>
+        <span class="flow-tag">✓ 新しいシステム導入不要</span>
+        <span class="flow-tag">✓ 準備はすべてこちらで対応</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ⑤ デモ誘導 -->
+  <section class="section demo">
+    <div class="container">
+      <p class="section-label">デモページ</p>
+      <h2 class="section-title" style="text-align:center;">実際の画面は<span>こちら</span></h2>
+      <p style="text-align:center; font-size:14px; color:#555; margin-bottom:28px;">整理後のイメージをそのまま見られます</p>
+
+      <div class="demo-preview">
+        <div class="demo-preview-label">Before / After イメージ</div>
+        <div class="demo-before-after">
+          <div class="demo-col demo-col-before">
+            <div class="demo-col-label">BEFORE</div>
+            <div class="demo-cell demo-cell-messy">アリオ札幌<br>田中・佐藤(和)・★遠藤<br>Lib/CP/RR混在</div>
+            <div class="demo-cell demo-cell-messy">三井エルフィン<br>鈴木・山田(ま)・要確認</div>
+          </div>
+          <div class="demo-col demo-col-after">
+            <div class="demo-col-label">AFTER</div>
+            <div class="demo-cell demo-cell-clean">
+              <span class="demo-tag tag-venue">会場</span> アリオ札幌
+            </div>
+            <div class="demo-cell demo-cell-clean">
+              <span class="demo-tag tag-staff">担当</span> 田中 一郎
+            </div>
+            <div class="demo-cell demo-cell-clean">
+              <span class="demo-tag tag-date">日付</span> 2026/02/01
+            </div>
+          </div>
+        </div>
+        <div style="text-align:center;" class="demo-arrow">↓</div>
+        <p style="text-align:center; font-size:13px; color:#4f8ef7; font-weight:700;">デモページで実際の画面を確認できます</p>
+      </div>
+
+      <div style="text-align:center;">
+        <a href="https://kitakita-lab.github.io/shift-demo" target="_blank" rel="noopener" class="btn btn-primary" style="font-size:16px; padding:16px 40px;">
+          デモを見る &rarr;
+        </a>
+        <p style="margin-top:14px; font-size:12px; color:#aaa;">別ページで開きます（インストール不要）</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑥ 最後のCTA -->
+  <section class="cta-section">
+    <div class="container">
+      <p class="section-label">ご相談</p>
+      <h2 class="cta-title">
+        来月分、<em>1回だけ</em><br>一緒に試してみませんか？
+      </h2>
+      <p class="cta-sub">
+        まずは今の運用を崩さずに、<br>
+        負担を減らせるか一緒に確認します。
+      </p>
+      <a href="mailto:info@kitakita-lab.jp?subject=シフト管理の相談&body=はじめまして。シフト管理の改善について相談したいです。" class="btn btn-cta">
+        一度相談する &rarr;
+      </a>
+      <p class="cta-note">費用・契約は発生しません。まずはお話だけでも。</p>
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-text">
+        &copy; 2026 kitakita lab &nbsp;|&nbsp;
+        <a href="https://kitakita-lab.github.io/shift-demo" target="_blank" rel="noopener">デモページを見る</a>
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>
