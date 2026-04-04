@@ -1,857 +1,529 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>シフト作成の整理提案 | kitakita lab</title>
-  <meta name="description" content="今のやり方はそのままで、シフト作成の考える作業を減らします。候補から選ぶだけでシフトが完成します。">
-  <style>
-    /* ===== Reset & Base ===== */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body {
-      font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
-      background: #fff;
-      color: #1a2332;
-      line-height: 1.7;
-      font-size: 15px;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { text-decoration: none; color: inherit; }
-    img { max-width: 100%; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>シフト管理の整理提案</title>
+<style>
+  /* ── リセット・ベース ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+                 "Noto Sans JP", "Yu Gothic", sans-serif;
+    background: #f7f8fa;
+    color: #1a1a2e;
+    line-height: 1.7;
+  }
 
-    /* ===== CSS Variables ===== */
-    :root {
-      --teal:     #2a8c7a;
-      --teal-lt:  #e6f5f2;
-      --teal-mid: #4db8a4;
-      --amber:    #d97706;
-      --amber-lt: #fef3c7;
-      --ink:      #1a2332;
-      --ink-mid:  #3d5166;
-      --ink-soft: #6b7f94;
-      --ink-mute: #9aaab8;
-      --bg:       #f5f7f9;
-      --white:    #ffffff;
-      --border:   #dde4ec;
-      --red:      #b91c1c;
-      --red-lt:   #fde8e8;
-      --red-bd:   #fca5a5;
-    }
+  /* ── カラー変数 ── */
+  :root {
+    --ink:        #1a1a2e;
+    --ink-mid:    #3d3d5c;
+    --ink-light:  #6b7280;
+    --border:     #dde1e8;
+    --bg:         #f7f8fa;
+    --bg-white:   #ffffff;
+    --teal:       #0d9488;
+    --teal-light: #ccfbf1;
+    --amber:      #d97706;
+    --amber-light:#fef3c7;
+    --red-light:  #fff1f0;
+    --red-border: #fca5a5;
+    --green-light:#f0fdf4;
+    --green-border:#86efac;
+    --blue-light: #eff6ff;
+    --blue-border:#93c5fd;
+  }
 
-    /* ===== Layout ===== */
-    .wrap { max-width: 560px; margin: 0 auto; padding: 0 20px; }
+  /* ── レイアウト ── */
+  .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px; }
 
-    /* ===== Divider ===== */
-    .sec-div { height: 1px; background: var(--border); margin: 0 20px; }
+  /* ── セクション共通 ── */
+  section { padding: 48px 0; }
+  section + section { border-top: 1px solid var(--border); }
 
-    /* ===== Section共通 ===== */
-    .section-label {
-      font-size: 11px; font-weight: 700; letter-spacing: .12em;
-      color: var(--teal); text-transform: uppercase;
-      margin-bottom: 6px; display: block;
-    }
-    .section-title {
-      font-size: 22px; font-weight: 800;
-      line-height: 1.4; letter-spacing: -.01em;
-      margin-bottom: 20px;
-    }
-    .section-title em { font-style: normal; color: var(--teal); }
+  /* ── ラベル（eyebrow） ── */
+  .eyebrow {
+    display: inline-block;
+    font-size: 11px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--teal);
+    margin-bottom: 10px;
+  }
 
-    /* ===================================
-       ① HERO — タイトル / 要点
-    =================================== */
-    .hero {
-      background: linear-gradient(160deg, #1a2332 0%, #2d3f55 100%);
-      padding: 52px 0 44px;
-      text-align: center;
-    }
-    .hero-eyebrow {
-      display: inline-block;
-      font-size: 10px; font-weight: 700; letter-spacing: .16em;
-      color: var(--teal-mid); text-transform: uppercase;
-      margin-bottom: 18px;
-    }
-    .hero-title {
-      font-size: 28px; font-weight: 900;
-      line-height: 1.3; letter-spacing: -.02em;
-      color: #fff;
-      margin-bottom: 8px;
-    }
-    .hero-title em { font-style: normal; color: #fbbf24; }
-    .hero-reassure {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(77,184,164,.18);
-      border: 1px solid rgba(77,184,164,.4);
-      border-radius: 20px;
-      padding: 5px 16px;
-      font-size: 12px; font-weight: 700;
-      color: #a7f3d0;
-      margin-bottom: 28px;
-    }
-    .hero-reassure::before { content: '✓'; }
-    .hero-kpi {
-      display: inline-flex; align-items: center; gap: 12px;
-      background: rgba(255,255,255,.1);
-      border: 1px solid rgba(255,255,255,.18);
-      border-radius: 14px;
-      padding: 12px 24px;
-      margin-bottom: 20px;
-    }
-    .hero-kpi-num {
-      font-size: 38px; font-weight: 900;
-      color: #fbbf24; line-height: 1;
-      letter-spacing: -.04em;
-    }
-    .hero-kpi-text {
-      font-size: 12px; font-weight: 700;
-      color: rgba(255,255,255,.85); line-height: 1.5;
-      text-align: left;
-    }
-    .hero-kpi-text small {
-      display: block; font-size: 10px;
-      color: rgba(255,255,255,.55); font-weight: 400;
-    }
-    .hero-sub {
-      font-size: 13px; color: rgba(255,255,255,.7);
-      line-height: 1.75; margin-bottom: 0;
-    }
-    .hero-sub strong { color: rgba(255,255,255,.9); }
-    .scroll-hint {
-      text-align: center; padding: 28px 0 0;
-      font-size: 12px; color: rgba(255,255,255,.3);
-      animation: bounce 2s infinite;
-    }
-    @keyframes bounce {
-      0%,100% { transform: translateY(0); }
-      50%      { transform: translateY(6px); }
-    }
+  /* ── 見出し ── */
+  h1 { font-size: clamp(22px, 6vw, 30px); font-weight: 900; line-height: 1.25; color: var(--ink); }
+  h2 { font-size: clamp(18px, 5vw, 22px); font-weight: 800; line-height: 1.3; color: var(--ink); }
+  h3 { font-size: 15px; font-weight: 700; color: var(--ink); }
 
-    /* ===================================
-       ② BEFORE / AFTER
-    =================================== */
-    .ba { padding: 48px 0 52px; background: #fff; }
+  /* ── 本文 ── */
+  .body-text { font-size: 14px; color: var(--ink-mid); line-height: 1.75; }
+  .caption    { font-size: 12px; color: var(--ink-light); }
 
-    /* Before panel */
-    .ba-before-panel {
-      background: #fffafa;
-      border: 1px solid #fdd;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 10px;
-      opacity: .88;
-    }
-    .ba-panel-head {
-      padding: 8px 14px;
-      font-size: 11px; font-weight: 700;
-      display: flex; align-items: center; gap: 6px;
-      letter-spacing: .3px;
-    }
-    .ba-panel-head.before-head { background: #fef2f2; color: #c0392b; }
-    .ba-panel-head.after-head  { background: var(--teal-lt); color: var(--teal); }
+  /* ── ① タイトルセクション ── */
+  #title-section {
+    background: var(--bg-white);
+    padding: 52px 0 44px;
+  }
+  .title-tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    color: var(--teal); border: 1px solid var(--teal);
+    border-radius: 4px; padding: 3px 10px; margin-bottom: 16px;
+  }
+  .title-sub {
+    font-size: 14px; color: var(--ink-mid);
+    margin-top: 14px; line-height: 1.7;
+  }
+  .title-note {
+    margin-top: 20px;
+    padding: 12px 16px;
+    background: var(--bg);
+    border-left: 3px solid var(--teal);
+    border-radius: 0 6px 6px 0;
+    font-size: 13px; color: var(--ink-mid);
+  }
 
-    .demo-bar {
-      display: flex; align-items: center; gap: 6px;
-      padding: 4px 12px 2px;
-      font-size: 9px; font-weight: 700;
-    }
-    .demo-bar.before-bar { color: #c0392b; }
-    .demo-bar.after-bar  { color: var(--teal); }
-    .demo-label-tag {
-      padding: 2px 10px; border-radius: 20px;
-      font-size: 9px; font-weight: 900;
-    }
-    .before-bar .demo-label-tag { background: #fef2f2; color: #c0392b; }
-    .after-bar  .demo-label-tag { background: var(--teal-lt); color: var(--teal); }
-    .demo-action-text { font-size: 10px; font-weight: 900; }
-    .before-bar .demo-action-text { color: #9b1c1c; }
-    .after-bar  .demo-action-text { color: var(--teal); }
+  /* ── ② Before セクション ── */
+  #before-section { background: var(--bg); }
+  .section-lead {
+    font-size: 14px; color: var(--ink-mid);
+    margin-bottom: 20px; line-height: 1.7;
+  }
 
-    /* Before table */
-    .btbl-wrap { padding: 4px 10px 3px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .btbl {
-      width: 100%; border-collapse: collapse;
-      font-size: 7.5px; min-width: 260px;
-    }
-    .btbl th {
-      background: #fecaca; color: #7f1d1d;
-      padding: 3px 4px; text-align: center;
-      border: 1px solid #fecaca;
-      font-size: 7px; font-weight: 700;
-    }
-    .btbl td {
-      border: 1px solid #fee2e2;
-      padding: 3px 4px; vertical-align: top;
-      background: #fff; font-size: 7px; line-height: 1.5;
-      color: #555;
-    }
-    .cv  { font-weight: 700; color: #c0392b; }
-    .cc  { color: #bbb; font-size: 6.5px; }
-    .cs  { color: #555; }
-    .cstar { color: #d97706; font-weight: 700; }
-    .clib  { color: #7c3aed; font-weight: 700; }
+  /* Beforeテーブル（実際のシフト） */
+  .before-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--red-border);
+    border-radius: 8px;
+    background: var(--bg-white);
+  }
+  .before-label {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 14px;
+    background: #fff5f5;
+    border-bottom: 1px solid var(--red-border);
+    font-size: 12px; font-weight: 700; color: #b91c1c;
+  }
+  .before-label::before { content: "□"; font-size: 13px; }
+  table.before-tbl {
+    border-collapse: collapse;
+    min-width: 520px;
+    font-size: 11px;
+    width: 100%;
+  }
+  table.before-tbl th {
+    background: #fef2f2;
+    padding: 6px 8px;
+    border: 1px solid #fca5a5;
+    font-weight: 700; color: #7f1d1d;
+    white-space: nowrap; text-align: center;
+  }
+  table.before-tbl td {
+    padding: 5px 7px;
+    border: 1px solid #fecaca;
+    vertical-align: top;
+    line-height: 1.45;
+    color: var(--ink-mid);
+    background: var(--bg-white);
+    min-width: 90px;
+  }
+  table.before-tbl td .venue { font-weight: 700; color: var(--ink); display: block; }
+  table.before-tbl td .loc   { font-size: 10px; color: var(--ink-light); display: block; }
+  table.before-tbl td .staff { font-size: 10px; color: #374151; display: block; }
+  table.before-tbl td .star  { color: #dc2626; font-weight: 700; }
+  table.before-tbl td .cp    { color: #7c3aed; font-size: 10px; }
+  .before-note {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #fff5f5;
+    border-radius: 6px;
+    font-size: 12px; color: #b91c1c;
+    line-height: 1.6;
+  }
+  .before-bullets {
+    margin-top: 10px;
+    list-style: none;
+    padding: 0;
+  }
+  .before-bullets li {
+    font-size: 12px; color: var(--ink-light);
+    padding: 2px 0 2px 14px;
+    position: relative;
+  }
+  .before-bullets li::before {
+    content: "•"; position: absolute; left: 0;
+    color: #fca5a5;
+  }
 
-    .before-context {
-      margin: 2px 10px 4px;
-      padding: 5px 12px;
-      background: #fff5f5;
-      border-left: 2px solid #fca5a5;
-      border-radius: 0 6px 6px 0;
-      font-size: 10px; font-weight: 700;
-      color: #9b1c1c; line-height: 1.4;
-    }
-    .before-notes { padding: 4px 12px 8px; display: flex; flex-direction: column; gap: 4px; }
-    .bnote { display: flex; align-items: flex-start; gap: 6px; font-size: 9.5px; color: #555; line-height: 1.4; }
-    .bnote .dot { width: 5px; height: 5px; background: #fca5a5; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  /* ── ③ After セクション ── */
+  #after-section { background: var(--bg-white); }
 
-    /* Arrow */
-    .ba-arrow-row {
-      display: flex; align-items: center; justify-content: center;
-      gap: 8px; margin: 14px 0 10px;
-    }
-    .arrow-ring {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--teal), #34d399);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px; color: #fff; font-weight: 900;
-      box-shadow: 0 4px 16px rgba(42,140,122,.35);
-    }
-    .arrow-label-text {
-      font-size: 9px; font-weight: 700; color: var(--teal);
-      line-height: 1.3; text-align: center;
-    }
+  /* Afterテーブル（整理後） */
+  .after-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--green-border);
+    border-radius: 8px;
+    background: var(--bg-white);
+  }
+  .after-label {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 14px;
+    background: var(--green-light);
+    border-bottom: 1px solid var(--green-border);
+    font-size: 12px; font-weight: 700; color: #166534;
+  }
+  .after-label::before { content: "✓"; font-size: 13px; }
+  table.after-tbl {
+    border-collapse: collapse;
+    min-width: 480px;
+    font-size: 11px;
+    width: 100%;
+  }
+  table.after-tbl th {
+    background: #f0fdf4;
+    padding: 7px 10px;
+    border: 1px solid var(--green-border);
+    font-weight: 700; color: #166534;
+    white-space: nowrap; text-align: center;
+  }
+  table.after-tbl td {
+    padding: 7px 10px;
+    border: 1px solid #bbf7d0;
+    vertical-align: middle;
+    color: var(--ink);
+    background: var(--bg-white);
+  }
+  /* 日付タグ */
+  .tag-date {
+    display: inline-block;
+    background: var(--amber-light);
+    color: #92400e;
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px;
+    white-space: nowrap;
+  }
+  /* 会場タグ */
+  .tag-venue {
+    display: inline-block;
+    background: var(--teal-light);
+    color: #134e4a;
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px;
+    white-space: nowrap;
+  }
+  /* スタッフ（プルダウン疑似UI） */
+  .dd {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--blue-light);
+    border: 1px solid var(--blue-border);
+    border-radius: 4px;
+    padding: 3px 8px 3px 10px;
+    font-size: 11px; font-weight: 600; color: #1e40af;
+    cursor: default; white-space: nowrap;
+  }
+  .dd::after { content: "▾"; font-size: 9px; color: #93c5fd; }
+  .dd-active {
+    background: #dbeafe;
+    border-color: #60a5fa;
+  }
+  /* クライアントタグ */
+  .tag-client {
+    display: inline-block;
+    background: #f5f3ff;
+    color: #5b21b6;
+    font-size: 10px; font-weight: 600;
+    padding: 2px 7px; border-radius: 4px;
+  }
+  /* 備考 */
+  .note-cell { font-size: 10px; color: var(--ink-light); }
 
-    /* After lead */
-    .after-lead {
-      text-align: center; margin-bottom: 14px;
-    }
-    .after-lead-main {
-      font-size: 17px; font-weight: 800;
-      color: var(--teal); line-height: 1.4;
-      letter-spacing: -.01em;
-    }
+  .after-one-line {
+    margin-top: 14px;
+    font-size: 13px; color: var(--ink-mid);
+    font-style: italic;
+  }
 
-    /* After panel */
-    .ba-after-panel {
-      background: #f6fdfb;
-      border: 2px solid #6ee7b7;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 4px 20px rgba(42,140,122,.12);
-    }
-    .atbl-wrap { padding: 6px 12px 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .atbl {
-      width: 100%; border-collapse: collapse;
-      font-size: 9px; min-width: 300px;
-    }
-    .atbl th {
-      background: var(--teal); color: #fff;
-      padding: 4px 6px; text-align: center;
-      font-size: 8px; border: 1px solid var(--teal);
-      font-weight: 700;
-    }
-    .atbl td {
-      border: 1px solid #a7f3d0;
-      padding: 3px 6px; font-size: 9px;
-      text-align: center; background: #fff;
-    }
-    .atbl tr:nth-child(even) td { background: #f0fdf4; }
-    .tag { display: inline-block; padding: 1px 8px; border-radius: 20px; font-size: 8px; font-weight: 700; }
-    .td  { background: var(--amber-lt); color: #92400e; }
-    .tv  { background: #d1fae5; color: #065f46; }
-    .dd {
-      display: inline-flex; align-items: center; gap: 3px;
-      background: #eff6ff; border: 1px solid #93c5fd;
-      border-radius: 4px; padding: 1px 6px 1px 7px;
-      font-size: 8.5px; font-weight: 700; color: #1e40af;
-      cursor: default; white-space: nowrap;
-    }
-    .dd::after { content: '▾'; font-size: 8px; color: #60a5fa; margin-left: 2px; }
-    .dd-active {
-      background: #dbeafe; border-color: #3b82f6;
-      box-shadow: 0 0 0 2px rgba(59,130,246,.15);
-    }
-    .after-image-note {
-      margin: 2px 12px 5px;
-      padding: 5px 12px;
-      background: #f0fdf4;
-      border-left: 2px solid #a7f3d0;
-      border-radius: 0 6px 6px 0;
-      font-size: 9.5px; color: var(--ink-soft); line-height: 1.5;
-    }
-    .after-notes { padding: 4px 12px 10px; display: flex; flex-direction: column; gap: 4px; }
-    .anote {
-      display: flex; align-items: flex-start; gap: 6px;
-      font-size: 9.5px; color: #555; line-height: 1.4;
-    }
-    .anote .dot {
-      width: 5px; height: 5px; background: var(--teal-mid);
-      border-radius: 50%; flex-shrink: 0; margin-top: 4px;
-    }
-    .anote strong { color: var(--teal); }
+  /* カレンダー表示（Afterの補足） */
+  .calendar-wrap {
+    margin-top: 24px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-white);
+  }
+  .calendar-label {
+    padding: 10px 14px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px; font-weight: 700; color: var(--ink-mid);
+  }
+  table.cal-tbl {
+    border-collapse: collapse;
+    min-width: 420px;
+    font-size: 11px;
+    width: 100%;
+  }
+  table.cal-tbl th {
+    background: var(--bg);
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    font-weight: 700; color: var(--ink-mid);
+    white-space: nowrap; text-align: center;
+  }
+  table.cal-tbl td {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    font-size: 11px; color: var(--ink-mid);
+    white-space: nowrap;
+  }
+  table.cal-tbl td:first-child {
+    font-weight: 700; color: var(--ink);
+    background: var(--bg);
+  }
 
-    /* BA catch strip */
-    .ba-catch {
-      margin-top: 20px;
-      background: var(--ink);
-      border-radius: 10px;
-      padding: 12px 18px;
-      text-align: center;
-      font-size: 13px; font-weight: 700;
-      color: rgba(255,255,255,.9);
-      letter-spacing: .3px;
-    }
-    .ba-catch em { color: #fbbf24; font-style: normal; }
-    .ba-catch small {
-      display: block; font-size: 10px; font-weight: 400;
-      opacity: .6; margin-top: 4px; letter-spacing: .3px;
-    }
+  /* ── ④ まとめセクション ── */
+  #summary-section {
+    background: var(--bg);
+    padding: 48px 0 56px;
+  }
+  .summary-card {
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 20px;
+    margin-top: 20px;
+  }
+  .summary-card h3 {
+    font-size: 15px; font-weight: 800;
+    color: var(--teal); margin-bottom: 10px;
+  }
+  .summary-list {
+    list-style: none; padding: 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .summary-list li {
+    font-size: 13px; color: var(--ink-mid);
+    padding-left: 20px; position: relative;
+    line-height: 1.6;
+  }
+  .summary-list li::before {
+    content: "→"; position: absolute; left: 0;
+    color: var(--teal); font-weight: 700;
+  }
+  .summary-closing {
+    margin-top: 28px;
+    padding: 20px;
+    background: var(--bg-white);
+    border-left: 3px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    font-size: 14px; color: var(--ink-mid);
+    line-height: 1.75;
+  }
+  .summary-closing strong { color: var(--ink); }
 
-    /* ===================================
-       ③ VALUE — 今のシフトの価値
-    =================================== */
-    .value { padding: 52px 0; background: var(--bg); }
-    .value-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
-    .value-card {
-      display: flex; align-items: flex-start; gap: 14px;
-      background: #fff;
-      border: 1px solid #e8ecf1;
-      border-radius: 8px;
-      padding: 14px 16px;
-      cursor: default;
-    }
-    .value-card-top {
-      display: flex; align-items: flex-start; gap: 14px;
-    }
-    .value-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
-    .value-card-title { font-size: 13px; font-weight: 900; margin-bottom: 4px; color: var(--ink); }
-    .value-card-items { display: flex; flex-direction: column; gap: 4px; }
-    .value-item {
-      display: flex; align-items: flex-start; gap: 7px;
-      font-size: 11.5px; color: var(--ink-mid); line-height: 1.45;
-    }
-    .value-item .dot {
-      width: 5px; height: 5px; border-radius: 50%;
-      flex-shrink: 0; margin-top: 5px;
-    }
-    .c1 .dot { background: var(--teal-mid); }
-    .c2 .dot { background: var(--amber); }
-    .c3 .dot { background: #818cf8; }
-    .value-card-label {
-      display: inline-block;
-      font-size: 9px; font-weight: 700;
-      padding: 3px 10px; border-radius: 20px;
-      width: fit-content; margin-top: 8px;
-    }
-    .c1 .value-card-label { background: var(--teal-lt); color: var(--teal); }
-    .c2 .value-card-label { background: var(--amber-lt); color: var(--amber); }
-    .c3 .value-card-label { background: #ede9fe; color: #5b21b6; }
-    .value-card-top-line {
-      position: absolute; top: 0; left: 0; right: 0; height: 3px;
-    }
-    .value-card { position: relative; overflow: hidden; flex-direction: column; }
-    .value-card.c1 .value-card-top-line { background: linear-gradient(90deg, var(--teal), var(--teal-mid)); }
-    .value-card.c2 .value-card-top-line { background: linear-gradient(90deg, var(--amber), #fbbf24); }
-    .value-card.c3 .value-card-top-line { background: linear-gradient(90deg, #6366f1, #818cf8); }
-
-    .value-footer {
-      background: var(--teal-lt);
-      border: 1px solid #b2e8df;
-      border-radius: 10px;
-      padding: 14px 16px;
-      display: flex; align-items: flex-start; gap: 12px;
-    }
-    .value-footer-icon { font-size: 20px; flex-shrink: 0; }
-    .value-footer-text {
-      font-size: 13px; font-weight: 700;
-      color: var(--teal); line-height: 1.5;
-    }
-    .value-footer-text span {
-      font-size: 11px; font-weight: 400;
-      color: var(--ink-soft); display: block; margin-top: 3px;
-    }
-
-    /* ===================================
-       ④ SCREEN IMAGE — 整理後の画面イメージ
-    =================================== */
-    .screen-img { padding: 52px 0; background: #fff; }
-    .screen-img-panel {
-      background: #f6fdfb;
-      border: 2px solid #6ee7b7;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 4px 20px rgba(42,140,122,.12);
-    }
-    .screen-img-head {
-      background: var(--ink);
-      padding: 14px 18px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .screen-img-head-left {}
-    .screen-img-eyebrow {
-      font-size: 9px; font-weight: 700; letter-spacing: .16em;
-      color: var(--teal-mid); text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-    .screen-img-title {
-      font-size: 13px; font-weight: 900; color: #fff;
-      line-height: 1.35;
-    }
-    .screen-img-title em { color: #fbbf24; font-style: normal; }
-    .screen-img-badge {
-      background: rgba(255,255,255,.12);
-      border: 1px solid rgba(255,255,255,.2);
-      border-radius: 8px;
-      padding: 6px 14px;
-      text-align: center;
-      color: #fff;
-      font-size: 10px; font-weight: 700;
-      white-space: nowrap;
-      line-height: 1.5;
-    }
-    .screen-img-badge .big {
-      font-size: 16px; font-weight: 900;
-      display: block; color: #fbbf24;
-    }
-
-    /* 画面イメージ内のテーブルはatbl流用 */
-    .screen-atbl-wrap { padding: 10px 14px 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .screen-img-note {
-      margin: 2px 14px 8px;
-      padding: 6px 14px;
-      background: #f0fdf4;
-      border-left: 2px solid #a7f3d0;
-      border-radius: 0 6px 6px 0;
-      font-size: 10px; color: var(--ink-soft); line-height: 1.5;
-    }
-    .screen-img-bullets { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 5px; }
-    .screen-img-bullet {
-      display: flex; align-items: flex-start; gap: 7px;
-      font-size: 10.5px; color: #555; line-height: 1.4;
-    }
-    .screen-img-bullet .dot {
-      width: 5px; height: 5px; background: var(--teal-mid);
-      border-radius: 50%; flex-shrink: 0; margin-top: 4px;
-    }
-    .screen-img-bullet strong { color: var(--teal); }
-
-    /* ===================================
-       ⑤ PROPOSAL — ご提案
-    =================================== */
-    .proposal {
-      padding: 52px 0 60px;
-      background: linear-gradient(160deg, var(--teal) 0%, #1a6b5c 100%);
-    }
-    .proposal-eyebrow {
-      display: inline-block;
-      font-size: 10px; font-weight: 700; letter-spacing: .16em;
-      color: rgba(255,255,255,.65); text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-    .proposal-title {
-      font-size: 24px; font-weight: 900;
-      color: #fff; line-height: 1.3;
-      letter-spacing: -.02em; margin-bottom: 6px;
-    }
-    .proposal-title em { color: #fef9c3; font-style: normal; }
-    .proposal-reassure {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12px; font-weight: 700;
-      color: rgba(255,255,255,.9);
-      background: rgba(255,255,255,.12);
-      border: 1px solid rgba(255,255,255,.2);
-      border-radius: 20px;
-      padding: 5px 16px;
-      margin-bottom: 28px;
-    }
-    .proposal-reassure::before { content: '✓'; color: #6ee7b7; }
-
-    .proposal-steps { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
-    .proposal-step {
-      display: flex; align-items: flex-start; gap: 14px;
-      background: rgba(255,255,255,.1);
-      border: 1px solid rgba(255,255,255,.18);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-    .step-num {
-      width: 28px; height: 28px;
-      background: rgba(255,255,255,.2);
-      color: #fff; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 900; flex-shrink: 0;
-    }
-    .step-title { font-size: 13px; font-weight: 900; color: #fff; margin-bottom: 3px; }
-    .step-desc  { font-size: 11px; color: rgba(255,255,255,.75); line-height: 1.5; }
-
-    .proposal-quote {
-      background: rgba(255,255,255,.12);
-      border: 1px solid rgba(255,255,255,.2);
-      border-left: 3px solid #6ee7b7;
-      border-radius: 0 10px 10px 0;
-      padding: 14px 18px;
-      font-size: 13px; color: rgba(255,255,255,.85);
-      line-height: 1.7; margin-bottom: 16px;
-    }
-    .proposal-quote strong {
-      font-size: 15px; color: #fff;
-      display: block; margin-bottom: 4px;
-    }
-
-    .proposal-ready-note {
-      font-size: 12px; color: rgba(255,255,255,.7);
-      text-align: center; margin-bottom: 20px;
-      letter-spacing: .3px;
-    }
-
-    .proposal-cta-btn {
-      display: block;
-      background: #fff;
-      color: var(--teal);
-      font-size: 16px; font-weight: 900;
-      padding: 18px 24px;
-      border-radius: 14px;
-      text-align: center;
-      box-shadow: 0 6px 24px rgba(0,0,0,.18);
-      margin-bottom: 10px;
-      letter-spacing: .02em;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform .15s, box-shadow .15s;
-    }
-    .proposal-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,.22); }
-    .proposal-cta-btn:active { transform: scale(.97); }
-    .proposal-cta-sub { font-size: 10px; font-weight: 400; color: var(--ink-soft); display: block; margin-top: 3px; }
-
-    .proposal-note {
-      font-size: 11px; color: rgba(255,255,255,.5);
-      text-align: center; line-height: 1.6;
-    }
-
-    .proposal-flow {
-      display: flex; flex-wrap: wrap; gap: 6px;
-      align-items: center; margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(255,255,255,.15);
-    }
-    .sf { display: flex; align-items: center; gap: 4px; font-size: 10px; color: rgba(255,255,255,.65); }
-    .sf-n {
-      width: 18px; height: 18px;
-      background: rgba(255,255,255,.2);
-      color: #fff; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 9px; font-weight: 700;
-    }
-    .sf-arr { color: rgba(255,255,255,.3); font-size: 12px; }
-
-    /* ===== Footer ===== */
-    .footer {
-      padding: 20px 20px;
-      background: var(--ink);
-      text-align: center;
-      font-size: 11px; color: #8899aa;
-    }
-  </style>
+  /* ── フッター ── */
+  footer {
+    padding: 28px 16px;
+    text-align: center;
+    font-size: 11px; color: var(--ink-light);
+    border-top: 1px solid var(--border);
+    background: var(--bg-white);
+  }
+</style>
 </head>
 <body>
 
-<!-- ===================================
-     ① HERO — タイトル / 要点
-=================================== -->
-<section class="hero">
+<!-- ══════════════════════════════════
+     ① タイトル
+══════════════════════════════════ -->
+<section id="title-section">
   <div class="wrap">
-    <div class="hero-eyebrow">整理提案 — シフト管理</div>
-    <h1 class="hero-title">
-      シフト作成時間を<br>
-      <em>半分にする</em>仕組み
-    </h1>
-    <div class="hero-reassure">今のやり方はそのままで大丈夫です</div>
-    <div class="hero-kpi">
-      <div class="hero-kpi-num">1/2</div>
-      <div class="hero-kpi-text">
-        作成時間のイメージ
-        <small>3時間 → 1〜1.5時間</small>
-      </div>
-    </div>
-    <p class="hero-sub">
-      今のやり方はそのままで。<br>
-      <strong>"考える作業"を"選ぶ作業"に変えるだけ</strong>で、<br>
-      シフト作成がぐっと短くなります。
+    <div class="title-tag">整理提案 — シフト管理</div>
+    <h1>シフト作成の<br>負担を整理する仕組み</h1>
+    <p class="title-sub">
+      今のやり方はそのままで、<br>
+      「考える作業」を「選ぶ作業」に変えるだけです。
     </p>
-    <div class="scroll-hint">▼</div>
-  </div>
-</section>
-
-<div class="sec-div"></div>
-
-<!-- ===================================
-     ② BEFORE / AFTER
-=================================== -->
-<section class="ba">
-  <div class="wrap">
-    <span class="section-label">BEFORE / AFTER</span>
-    <h2 class="section-title">整理すると<em>こう変わります</em></h2>
-
-    <!-- Before panel -->
-    <div class="ba-before-panel">
-      <div class="ba-panel-head before-head">📋 今のシフト表のイメージ</div>
-      <div class="demo-bar before-bar">
-        <span class="demo-label-tag">今の状態</span>
-        <span class="demo-action-text">考えながら配置する</span>
-      </div>
-      <div class="btbl-wrap">
-        <table class="btbl">
-          <tr>
-            <th>日付</th>
-            <th>1日（日）</th>
-            <th>2日（月）</th>
-            <th>3日（火）</th>
-          </tr>
-          <tr>
-            <td style="font-weight:700;background:#fef2f2;font-size:7px;">会場①</td>
-            <td>
-              <span class="cv">アリオ</span><br>
-              <span class="cc">ハーベストコート</span><br>
-              <span class="cs">〈瀬戸〉〈真実〉</span><br>
-              <span class="cs">〈西浦〉</span><br>
-              <span class="cstar">★〈阿部〉</span>
-            </td>
-            <td>
-              <span class="cv">アリオ</span><br>
-              <span class="cc">ハーベストコート</span><br>
-              <span class="cs">〈瀬戸〉〈真実〉</span><br>
-              <span class="cs">〈岩崎〉</span><br>
-              <span class="cstar">★〈伏見〉</span>
-            </td>
-            <td>
-              <span class="cv">アリオ</span><br>
-              <span class="cc">ハーベストコート</span><br>
-              <span class="cs">〈西浦〉〈小寺〉</span><br>
-              <span class="cs">〈清水〉</span><br>
-              <span class="cstar">★〈藤田〉</span>
-            </td>
-          </tr>
-          <tr>
-            <td style="font-weight:700;background:#fef2f2;font-size:7px;">会場②</td>
-            <td>
-              <span class="cv">三井</span><br>
-              <span class="cc">エルフィンコート</span><br>
-              <span class="cs">〈小寺〉〈遠藤〉</span><br>
-              <span class="clib">〈★〉〈★〉</span>
-            </td>
-            <td>
-              <span class="cv">三井</span><br>
-              <span class="cc">エルフィンコート</span><br>
-              <span class="cs">〈小寺〉</span><br>
-              <span class="cstar">★〈渡部〉〈山脇〉</span>
-            </td>
-            <td>
-              <span class="cv">東武イースト</span><br>
-              <span class="cs">〈田原〉〈篠谷〉</span>
-            </td>
-          </tr>
-          <tr>
-            <td style="font-weight:700;background:#fef2f2;font-size:7px;">会場③</td>
-            <td>
-              <span class="cv">ビックカメラ</span><br>
-              <span class="clib">〈CP〉〈CP〉</span>
-            </td>
-            <td>
-              <span class="cv">ラソラ大階段</span><br>
-              <span class="cc">（千代田）</span><br>
-              <span class="cs">〈守屋〉〈西郷〉</span>
-            </td>
-            <td>
-              <span class="cv">ラソラ大階段</span><br>
-              <span class="cc">（千代田）</span><br>
-              <span class="cs">〈守屋〉〈西郷〉</span>
-            </td>
-          </tr>
-        </table>
-      </div>
-      <div class="before-context">毎回、この中から最適な組み合わせを考えている状態</div>
-      <div class="before-notes">
-        <div class="bnote"><span class="dot"></span>1セルに会場・クライアント・スタッフが混在</div>
-        <div class="bnote"><span class="dot"></span>★・CP・Libの意味は担当者だけが把握</div>
-        <div class="bnote"><span class="dot"></span>集計・転記はすべて手作業</div>
-      </div>
-    </div>
-
-    <!-- Arrow -->
-    <div class="ba-arrow-row">
-      <div class="arrow-ring">→</div>
-      <div class="arrow-label-text">整理<br>後</div>
-    </div>
-
-    <!-- After lead -->
-    <div class="after-lead">
-      <div class="after-lead-main">候補から選ぶだけで<br>シフトが完成します</div>
-    </div>
-
-    <!-- After panel -->
-    <div class="ba-after-panel">
-      <div class="ba-panel-head after-head">✅ 整理後のシフト表のイメージ</div>
-      <div class="demo-bar after-bar">
-        <span class="demo-label-tag">整理後</span>
-        <span class="demo-action-text">候補から選ぶだけ</span>
-      </div>
-      <div class="atbl-wrap">
-        <table class="atbl">
-          <tr>
-            <th>日付</th>
-            <th>会場名</th>
-            <th>担当スタッフ</th>
-            <th>クライアント</th>
-            <th>備考</th>
-          </tr>
-          <tr>
-            <td><span class="tag td">2/1</span></td>
-            <td><span class="tag tv">アリオ札幌</span></td>
-            <td><span class="dd dd-active">瀬戸 / 真実</span></td>
-            <td>ドコモ</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td><span class="tag td">2/1</span></td>
-            <td><span class="tag tv">三井エルフィン</span></td>
-            <td><span class="dd">小寺 / 遠藤</span></td>
-            <td>ドコモ</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td><span class="tag td">2/2</span></td>
-            <td><span class="tag tv">アリオ札幌</span></td>
-            <td><span class="dd">瀬戸 / 岩崎</span></td>
-            <td>ドコモ</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td><span class="tag td">2/2</span></td>
-            <td><span class="tag tv">ラソラ大階段</span></td>
-            <td><span class="dd">守屋 / 西郷</span></td>
-            <td>ドコモ</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td><span class="tag td">2/3</span></td>
-            <td><span class="tag tv">アリオ札幌</span></td>
-            <td><span class="dd">西浦 / 清水</span></td>
-            <td>ドコモ</td>
-            <td>増員対応</td>
-          </tr>
-          <tr>
-            <td><span class="tag td">2/3</span></td>
-            <td><span class="tag tv">東武イースト</span></td>
-            <td><span class="dd">田原 / 篠谷</span></td>
-            <td>ドコモ</td>
-            <td></td>
-          </tr>
-        </table>
-      </div>
-      <div class="after-image-note">※ この画面は操作イメージです。実際の運用はExcelや既存の管理表上で行う想定です。</div>
-      <div class="after-notes">
-        <div class="anote"><span class="dot"></span>スタッフ名は<strong>候補から選ぶだけ</strong>（プルダウンのイメージ）</div>
-        <div class="anote"><span class="dot"></span>誰でも<strong>同じように作れる構造</strong></div>
-        <div class="anote"><span class="dot"></span>別システムへの転記が<strong>自動化できる</strong></div>
-      </div>
-    </div>
-
-    <!-- Catch strip -->
-    <div class="ba-catch">
-      シフト作成を <em>「考える作業」</em> から <em>「選ぶ作業」</em> に変えます
-      <small>※ 実際の運用はExcelや既存の管理表上で行う想定です</small>
+    <div class="title-note">
+      新しいシステムの導入は不要です。<br>
+      今お使いのExcelをそのまま整理する形で進めます。
     </div>
   </div>
 </section>
 
-<div class="sec-div"></div>
-
-<!-- ===================================
-     ③ VALUE — 今のシフトの価値
-=================================== -->
-<section class="value">
+<!-- ══════════════════════════════════
+     ② Before — 実際のシフト
+══════════════════════════════════ -->
+<section id="before-section">
   <div class="wrap">
-    <span class="section-label">現状の整理</span>
-    <h2 class="section-title">今のシフトは、<br><em>「高度な判断が集まっている状態」</em>です</h2>
-    <div class="value-cards">
-      <div class="value-card c1">
-        <div class="value-card-top-line"></div>
-        <div class="value-card-top">
-          <span class="value-icon">🧩</span>
-          <div>
-            <div class="value-card-title">判断が頭の中に集まっている</div>
-            <div class="value-card-items">
-              <div class="value-item"><span class="dot"></span>会場ごとの配置条件</div>
-              <div class="value-item"><span class="dot"></span>スタッフの組み合わせの考え方</div>
-              <div class="value-item"><span class="dot"></span>記号（★・CP・Lib）の意味</div>
-            </div>
-          </div>
-        </div>
-        <div class="value-card-label">経験値の蓄積</div>
-      </div>
-      <div class="value-card c2">
-        <div class="value-card-top-line"></div>
-        <div class="value-card-top">
-          <span class="value-icon">🔄</span>
-          <div>
-            <div class="value-card-title">再現が少し難しい構造</div>
-            <div class="value-card-items">
-              <div class="value-item"><span class="dot"></span>他の方が同じように作るのが難しい</div>
-              <div class="value-item"><span class="dot"></span>引き継ぎに工数がかかる</div>
-              <div class="value-item"><span class="dot"></span>負担が一箇所に集中しやすい</div>
-            </div>
-          </div>
-        </div>
-        <div class="value-card-label">整理で改善できる</div>
-      </div>
-      <div class="value-card c3">
-        <div class="value-card-top-line"></div>
-        <div class="value-card-top">
-          <span class="value-icon">📊</span>
-          <div>
-            <div class="value-card-title">データとして活かしきれていない</div>
-            <div class="value-card-items">
-              <div class="value-item"><span class="dot"></span>システムに乗せにくい構造</div>
-              <div class="value-item"><span class="dot"></span>手入力での転記が残る</div>
-              <div class="value-item"><span class="dot"></span>実績の集計・分析がしにくい</div>
-            </div>
-          </div>
-        </div>
-        <div class="value-card-label">将来の活用につながる</div>
-      </div>
+    <span class="eyebrow">Before</span>
+    <h2>今のシフト表</h2>
+    <p class="section-lead">
+      実際にお使いのシフト（3月稼働分）です。<br>
+      1セルに会場・ロケーション・スタッフ・記号が混在しています。
+    </p>
+
+    <div class="before-table-wrap">
+      <div class="before-label">実際のシフト（3月稼働分・一部抜粋）</div>
+      <table class="before-tbl">
+        <thead>
+          <tr>
+            <th>会場</th>
+            <th>1日（土）</th>
+            <th>2日（日）</th>
+            <th>3日（月）</th>
+            <th>4日（火）</th>
+            <th>5日（水）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="venue">アリオ</span></td>
+            <td>
+              <span class="venue">アリオ</span>
+              <span class="loc">ドトール前</span>
+              <span class="staff">&lt;瀬戸&gt;</span>
+              <span class="staff">&lt;真実&gt;</span>
+              <span class="staff">&lt;田原&gt;</span>
+              <span class="staff">&lt;中島&gt;</span>
+            </td>
+            <td>
+              <span class="venue">アリオ</span>
+              <span class="loc">ハーベストコート</span>
+              <span class="staff">&lt;瀬戸&gt;</span>
+              <span class="staff">&lt;真実&gt;</span>
+              <span class="staff">&lt;田原&gt;</span>
+              <span class="staff">&lt;高山&gt;</span>
+            </td>
+            <td>
+              <span class="venue">アリオ</span>
+              <span class="loc">ハーベストコート</span>
+              <span class="staff">&lt;瀬戸&gt;</span>
+              <span class="staff">&lt;真実&gt;</span>
+              <span class="staff">&lt;田原&gt;</span>
+              <span class="staff">&lt;高山&gt;</span>
+              <span class="staff star">★&lt;川村&gt;</span>
+            </td>
+            <td>
+              <span class="venue">アリオ</span>
+              <span class="loc">ハーベストコート</span>
+              <span class="staff">&lt;西浦&gt;</span>
+              <span class="staff">&lt;小寺&gt;</span>
+              <span class="staff">&lt;村上&gt;</span>
+              <span class="staff">&lt;高木&gt;</span>
+            </td>
+            <td>
+              <span class="venue">アリオ</span>
+              <span class="loc">ハーベストコート</span>
+              <span class="staff">&lt;瀬戸&gt;</span>
+              <span class="staff">&lt;真実&gt;</span>
+              <span class="staff">&lt;田原&gt;</span>
+              <span class="staff star">★&lt;川村&gt;</span>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="venue">三井</span></td>
+            <td>
+              <span class="venue">三井</span>
+              <span class="loc">上空通路（ハスコム）</span>
+              <span class="staff">&lt;西浦&gt;</span>
+              <span class="staff">&lt;坂本&gt;</span>
+              <span class="staff">&lt;藤田&gt;</span>
+            </td>
+            <td>
+              <span class="venue">三井</span>
+              <span class="loc">上空通路（ハスコム）</span>
+              <span class="staff">&lt;西浦&gt;</span>
+              <span class="staff">&lt;坂本&gt;</span>
+            </td>
+            <td>
+              <span class="venue">三井</span>
+              <span class="loc">上空通路（ハスコム）</span>
+              <span class="staff">&lt;西浦&gt;</span>
+              <span class="staff">&lt;坂本&gt;</span>
+            </td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><span class="venue">Duo</span></td>
+            <td>
+              <span class="venue">Duoサテライト</span>
+              <span class="staff">&lt;佐藤(和)&gt;</span>
+              <span class="staff">&lt;上野&gt;</span>
+            </td>
+            <td>
+              <span class="venue">Duoサテライト</span>
+              <span class="staff">&lt;上野&gt;</span>
+              <span class="staff">&lt;我妻&gt;</span>
+            </td>
+            <td>
+              <span class="venue">Duoサテライト</span>
+              <span class="staff">&lt;上野&gt;</span>
+              <span class="staff">&lt;我妻&gt;</span>
+            </td>
+            <td>
+              <span class="venue">Duoサテライト</span>
+              <span class="staff">&lt;遠藤&gt;</span>
+              <span class="staff">&lt;小松&gt;</span>
+            </td>
+            <td>
+              <span class="venue">Duoサテライト</span>
+              <span class="staff">&lt;村上&gt;</span>
+              <span class="staff">&lt;我妻&gt;</span>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="venue">ビックカメラ</span></td>
+            <td>
+              <span class="venue">ビックカメラ</span>
+              <span class="cp">（CP）（CP）</span>
+            </td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><span class="venue">WB小樽</span></td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="value-footer">
-      <div class="value-footer-icon">💡</div>
-      <div class="value-footer-text">
-        やり方は変えずに、"整理するだけ"で改善できます。
-        <span>今の判断・経験はそのまま活かします。「選びやすくする」だけです。</span>
-      </div>
+
+    <div class="before-note">
+      毎回、この中から最適な組み合わせを考えている状態です。
     </div>
+    <ul class="before-bullets">
+      <li>1セルに会場・ロケーション・スタッフ・記号が混在</li>
+      <li>★・CP・Libの意味は担当者だけが把握</li>
+      <li>集計・転記はすべて手作業</li>
+    </ul>
   </div>
 </section>
 
-<div class="sec-div"></div>
-
-<!-- ===================================
-     ④ SCREEN IMAGE — 整理後の画面イメージ
-=================================== -->
-<section class="screen-img">
+<!-- ══════════════════════════════════
+     ③ After — 整理後のイメージ
+══════════════════════════════════ -->
+<section id="after-section">
   <div class="wrap">
-    <span class="section-label">整理後のイメージ</span>
-    <h2 class="section-title">整理するだけで、<br><em>こう変わります</em></h2>
+    <span class="eyebrow">After</span>
+    <h2>整理後のイメージ</h2>
+    <p class="section-lead">
+      同じ情報を「日付・会場・担当・クライアント」の列に分けるだけです。
+    </p>
 
-    <div class="screen-img-panel">
-      <div class="screen-img-head">
-        <div class="screen-img-head-left">
-          <div class="screen-img-eyebrow">整理後の画面イメージ</div>
-          <div class="screen-img-title">候補から<em>選ぶだけ</em>でシフトが完成</div>
-        </div>
-        <div class="screen-img-badge">
-          <span class="big">1/2</span>
-          作成時間の目安
-        </div>
-      </div>
-      <div class="screen-atbl-wrap">
-        <table class="atbl">
+    <!-- DB型（行入力） -->
+    <div class="after-table-wrap">
+      <div class="after-label">整理後のシフト表（入力形式）</div>
+      <table class="after-tbl">
+        <thead>
           <tr>
             <th>日付</th>
             <th>会場名</th>
@@ -859,128 +531,157 @@
             <th>クライアント</th>
             <th>備考</th>
           </tr>
+        </thead>
+        <tbody>
           <tr>
-            <td><span class="tag td">2/1</span></td>
-            <td><span class="tag tv">アリオ札幌</span></td>
-            <td><span class="dd dd-active">瀬戸 / 真実</span></td>
-            <td>ドコモ</td>
+            <td><span class="tag-date">4/1 (水)</span></td>
+            <td><span class="tag-venue">アリオ</span></td>
+            <td><span class="dd dd-active">守屋 / 小寺</span></td>
+            <td><span class="tag-client">千代田</span></td>
             <td></td>
           </tr>
           <tr>
-            <td><span class="tag td">2/1</span></td>
-            <td><span class="tag tv">三井エルフィン</span></td>
-            <td><span class="dd">小寺 / 遠藤</span></td>
-            <td>ドコモ</td>
+            <td><span class="tag-date">4/1 (水)</span></td>
+            <td><span class="tag-venue">イオン厚別</span></td>
+            <td><span class="dd">佐藤(和) / 磯</span></td>
+            <td><span class="tag-client">和</span></td>
+            <td><span class="note-cell">はるやま①②</span></td>
+          </tr>
+          <tr>
+            <td><span class="tag-date">4/1 (水)</span></td>
+            <td><span class="tag-venue">Duoサテライト</span></td>
+            <td><span class="dd">遠藤 / 上野</span></td>
+            <td><span class="tag-client">千代田</span></td>
             <td></td>
           </tr>
           <tr>
-            <td><span class="tag td">2/2</span></td>
-            <td><span class="tag tv">アリオ札幌</span></td>
-            <td><span class="dd">瀬戸 / 岩崎</span></td>
-            <td>ドコモ</td>
+            <td><span class="tag-date">4/2 (木)</span></td>
+            <td><span class="tag-venue">アリオ</span></td>
+            <td><span class="dd">守屋 / 小寺</span></td>
+            <td><span class="tag-client">千代田</span></td>
             <td></td>
           </tr>
           <tr>
-            <td><span class="tag td">2/2</span></td>
-            <td><span class="tag tv">ラソラ大階段</span></td>
-            <td><span class="dd">守屋 / 西郷</span></td>
-            <td>ドコモ</td>
+            <td><span class="tag-date">4/2 (木)</span></td>
+            <td><span class="tag-venue">WB小樽</span></td>
+            <td><span class="dd">坂本 / 村上</span></td>
+            <td><span class="tag-client">ノース</span></td>
             <td></td>
           </tr>
           <tr>
-            <td><span class="tag td">2/3</span></td>
-            <td><span class="tag tv">アリオ札幌</span></td>
-            <td><span class="dd">西浦 / 清水</span></td>
-            <td>ドコモ</td>
-            <td>増員対応</td>
-          </tr>
-          <tr>
-            <td><span class="tag td">2/3</span></td>
-            <td><span class="tag tv">東武イースト</span></td>
-            <td><span class="dd">田原 / 篠谷</span></td>
-            <td>ドコモ</td>
+            <td><span class="tag-date">4/3 (金)</span></td>
+            <td><span class="tag-venue">チカホ</span></td>
+            <td><span class="dd">高山 / 西浦 / 西郷</span></td>
+            <td><span class="tag-client">ハスコム</span></td>
             <td></td>
           </tr>
-        </table>
-      </div>
-      <div class="screen-img-note">※ この画面は操作イメージです。実際の運用はExcelや既存の管理表上で行う想定です。</div>
-      <div class="screen-img-bullets">
-        <div class="screen-img-bullet"><span class="dot" style="background:var(--teal-mid)"></span>作成時間が<strong>半分以下</strong>に短縮</div>
-        <div class="screen-img-bullet"><span class="dot" style="background:var(--teal-mid)"></span>誰が見ても<strong>一目でわかる</strong>構造</div>
-        <div class="screen-img-bullet"><span class="dot" style="background:var(--teal-mid)"></span>転記・集計が<strong>ほぼゼロ</strong>に</div>
-        <div class="screen-img-bullet"><span class="dot" style="background:var(--teal-mid)"></span>将来の<strong>システム連携</strong>にも対応</div>
-      </div>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="after-one-line">この形に整理するだけです。</p>
+
+    <!-- カレンダー表示 -->
+    <div class="calendar-wrap">
+      <div class="calendar-label">カレンダー表示（自動生成）</div>
+      <table class="cal-tbl">
+        <thead>
+          <tr>
+            <th>会場</th>
+            <th>4/1(水)</th>
+            <th>4/2(木)</th>
+            <th>4/3(金)</th>
+            <th>4/4(土)</th>
+            <th>4/5(日)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>アリオ</td>
+            <td>守屋 / 小寺</td>
+            <td>守屋 / 小寺</td>
+            <td>守屋 / 小寺</td>
+            <td>守屋 / 小寺</td>
+            <td>守屋 / 小寺</td>
+          </tr>
+          <tr>
+            <td>イオン厚別</td>
+            <td>佐藤(和) / 磯</td>
+            <td>佐藤(和) / 磯</td>
+            <td>佐藤(和) / 磯</td>
+            <td>佐藤(和) / 磯</td>
+            <td>佐藤(和) / 磯</td>
+          </tr>
+          <tr>
+            <td>Duoサテライト</td>
+            <td>遠藤 / 上野</td>
+            <td>遠藤 / 上野</td>
+            <td>遠藤 / 上野</td>
+            <td>遠藤 / 上野</td>
+            <td>遠藤 / 上野</td>
+          </tr>
+          <tr>
+            <td>チカホ</td>
+            <td>—</td>
+            <td>—</td>
+            <td>高山/西浦/西郷</td>
+            <td>高山/西浦/西郷</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>WB小樽</td>
+            <td>坂本 / 村上</td>
+            <td>坂本 / 村上</td>
+            <td>坂本 / 村上</td>
+            <td>坂本 / 村上</td>
+            <td>坂本 / 村上</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
 
-<div class="sec-div"></div>
-
-<!-- ===================================
-     ⑤ PROPOSAL — ご提案
-=================================== -->
-<section class="proposal">
+<!-- ══════════════════════════════════
+     ④ まとめ
+══════════════════════════════════ -->
+<section id="summary-section">
   <div class="wrap">
-    <span class="proposal-eyebrow">ご提案</span>
-    <h2 class="proposal-title">
-      来月分、<em>1回だけ<br>一緒に作らせてください。</em>
-    </h2>
-    <div class="proposal-reassure">今のやり方はそのままで大丈夫です</div>
+    <span class="eyebrow">まとめ</span>
+    <h2>整理するだけで、こう変わります</h2>
 
-    <div class="proposal-steps">
-      <div class="proposal-step">
-        <div class="step-num">1</div>
-        <div>
-          <div class="step-title">現状のExcelをそのまま使用</div>
-          <div class="step-desc">新しいシステムの導入は不要です。今お使いのExcelのデータをそのまま活用します。</div>
-        </div>
-      </div>
-      <div class="proposal-step">
-        <div class="step-num">2</div>
-        <div>
-          <div class="step-title">準備はすべてこちらで対応</div>
-          <div class="step-desc">スタッフ名の整理・会場名の統一・フォーマット設定まで、すべてこちらで用意します。</div>
-        </div>
-      </div>
-      <div class="proposal-step">
-        <div class="step-num">3</div>
-        <div>
-          <div class="step-title">今まで通り判断するだけ</div>
-          <div class="step-desc">「誰をどこに入れるか」という判断はそのまま。入力の手間だけが減ります。</div>
-        </div>
-      </div>
+    <div class="summary-card">
+      <h3>変わること</h3>
+      <ul class="summary-list">
+        <li>作成時間が短くなる（候補から選ぶだけになる）</li>
+        <li>誰が見ても一目でわかる構造になる</li>
+        <li>転記・集計の手間がほぼゼロになる</li>
+        <li>将来的にシステム連携もしやすくなる</li>
+      </ul>
     </div>
 
-    <div class="proposal-quote">
-      <strong>「来月分、1回だけ一緒に作らせてください。」</strong>
-      管理もしやすくなり、<br>
-      システムにもそのまま活用できます。
+    <div class="summary-card">
+      <h3>変わらないこと</h3>
+      <ul class="summary-list">
+        <li>今お使いのExcelをそのまま使用</li>
+        <li>新しいシステムの導入は不要</li>
+        <li>誰をどこに入れるかの判断は今まで通り</li>
+        <li>準備はすべてこちらで対応</li>
+      </ul>
     </div>
 
-    <div class="proposal-ready-note">来月分からそのまま使える形にします</div>
-
-    <div class="proposal-cta-btn" role="presentation">
-      1回だけ一緒に作ってみる
-      <span class="proposal-cta-sub">→ 準備はすべてこちらで行います</span>
-    </div>
-
-    <p class="proposal-note">費用・契約は発生しません。まずはお話だけでも。</p>
-
-    <div class="proposal-flow">
-      <div class="sf"><div class="sf-n">1</div>Excelを整理</div>
-      <div class="sf-arr">›</div>
-      <div class="sf"><div class="sf-n">2</div>新フォーマットで入力</div>
-      <div class="sf-arr">›</div>
-      <div class="sf"><div class="sf-n">3</div>自動集計・転記ゼロ</div>
-      <div class="sf-arr">›</div>
-      <div class="sf"><div class="sf-n">4</div>システム連携</div>
+    <div class="summary-closing">
+      <strong>今のシフトには、高度な判断が詰まっています。</strong><br>
+      その判断はそのままに、入力の手間だけを減らす形に整理します。<br>
+      この形に整理するだけで、かなり扱いやすくなります。
     </div>
   </div>
 </section>
 
-<!-- Footer -->
-<footer class="footer">
-  <p>&copy; 2026 kitakita lab</p>
+<footer>
+  <div class="wrap">
+    シフト管理 整理提案 — 原さん向け資料
+  </div>
 </footer>
 
 </body>
